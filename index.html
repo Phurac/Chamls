@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Tập Lâm Sàng: Chuyển Hóa và Bệnh Lý (50 Câu)</title>
+    <style>
+        /* CSS tương tự phiên bản trước */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fffaf0;
+            padding: 20px;
+            color: #333;
+        }
+        .quiz-container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        h1 {
+            text-align: center;
+            color: #8b0000;
+            border-bottom: 3px double #e0e0e0;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        #question-counter {
+            text-align: center;
+            font-size: 1.5em;
+            color: #483d8b;
+            font-weight: bold;
+            margin-bottom: 25px;
+            padding: 15px;
+            border: 2px dashed #483d8b;
+            border-radius: 8px;
+            background-color: #f5f5f5;
+        }
+        .question-block {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #c0c0c0;
+            border-radius: 10px;
+            background-color: #f9f9f9;
+        }
+        .question-text {
+            font-size: 1.15em;
+            font-weight: bold;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: #000080;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border: 1px solid #dcdcdc;
+            border-radius: 8px;
+            background-color: #fff;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+            font-size: 1em;
+        }
+        .option-label:hover {
+            background-color: #f0f8ff;
+            border-color: #000080;
+        }
+        .option-label input[type="radio"] {
+            margin-right: 15px;
+            cursor: pointer;
+            transform: scale(1.2);
+        }
+        .option-label.selected {
+            border-color: #007bff;
+            background-color: #e0f0ff;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+            font-weight: bold;
+        }
+        .option-label.correct {
+            background-color: #d4edda !important;
+            border-color: #155724 !important;
+            color: #155724;
+            font-weight: bold;
+        }
+        .option-label.incorrect-user-choice {
+            background-color: #f8d7da !important;
+            border-color: #721c24 !important;
+            color: #721c24;
+            font-weight: bold;
+            background-image: linear-gradient(
+                -45deg,
+                #f8d7da 12.5%,
+                #f5c6cb 12.5%,
+                #f5c6cb 25%,
+                #f8d7da 25%,
+                #f8d7da 37.5%,
+                #f5c6cb 37.5%,
+                #f5c6cb 50%,
+                #f8d7da 50%,
+                #f8d7da 62.5%,
+                #f5c6cb 62.5%,
+                #f5c6cb 75%,
+                #f8d7da 75%,
+                #f8d7da 87.5%,
+                #f5c6cb 87.5%,
+                #f5c6cb 100%
+            );
+            background-size: 20px 20px;
+        }
+        .rationale {
+            margin-top: 15px;
+            padding: 15px;
+            border-left: 5px solid #8b0000;
+            background-color: #fff0f5;
+            border-radius: 6px;
+            font-style: italic;
+            display: none;
+            color: #483d8b;
+        }
+        #submit-area {
+            text-align: center;
+            padding-top: 25px;
+            border-top: 2px dashed #8b0000;
+        }
+        #submit-btn {
+            padding: 15px 35px;
+            background-color: #8b0000;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.3em;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        #submit-btn:hover {
+            background-color: #a52a2a;
+        }
+        #results-screen {
+            text-align: center;
+            padding: 50px 20px;
+            margin-top: 30px;
+            border-top: 3px solid #8b0000;
+            display: none;
+        }
+        #results-screen h2 {
+            color: #8b0000;
+            margin-bottom: 30px;
+        }
+        #final-score {
+            margin: 20px 0;
+            line-height: 1.8;
+            font-size: 1.5em;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .score-box {
+            padding: 20px 30px;
+            border: 3px solid #007bff;
+            border-radius: 12px;
+            background-color: #f0f8ff;
+        }
+        .score-box-green {
+            border-color: #28a745;
+            background-color: #d4edda;
+        }
+        .score-value {
+            font-size: 2.8em;
+            font-weight: bold;
+            display: block;
+            color: #0056b3;
+        }
+        .score-value.green {
+            color: #28a745;
+        }
+        .nav-button {
+            padding: 10px 25px;
+            background-color: #483d8b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        .nav-button:hover {
+            background-color: #6a5acd;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>🔬 BÀI TẬP LÂM SÀNG: CHUYỂN HÓA VÀ BỆNH LÝ 🏥</h1>
+    
+    <div id="question-counter"></div>
+
+    <p style="text-align: center; font-style: italic; color: #6c757d;">(Đảm bảo click vào nút radio để chọn đáp án)</p>
+    
+    <div id="quiz-form">
+        </div>
+    
+    <div id="submit-area">
+        <button id="submit-btn" onclick="submitQuiz()">Nộp Bài & Xem Kết Quả</button>
+    </div>
+    
+    <div id="results-screen">
+        <h2>🎉 KẾT QUẢ ĐÁNH GIÁ ỨNG DỤNG LÂM SÀNG 🎉</h2>
+        <div id="final-score"></div>
+        <button id="restart-btn" class="nav-button" onclick="location.reload()">Làm Lại</button>
+    </div>
+</div>
+
+<script>
+    // Dữ liệu 50 câu hỏi LÂM SÀNG & ỨNG DỤNG
+    const quizData = {
+        "questions": [
+            // --- PHẦN 1: CHUYỂN HÓA CHUNG & HÔ HẤP TẾ BÀO (15 CÂU) ---
+            {
+                "questionNumber": 1,
+                "question": "Trong nhồi máu cơ tim, việc định lượng enzyme nào dưới đây không còn là chỉ số đặc hiệu do enzyme này có mặt nhiều ở cơ và gan?",
+                "answerOptions": [
+                    {"text": "Creatine Kinase (CK)", "isCorrect": false, "rationale": "CK vẫn được dùng, đặc biệt là phân nhóm CK-MB."},
+                    {"text": "Lactate Dehydrogenase (LDH)", "isCorrect": true, "rationale": "LDH (đặc biệt LDH1, LDH2) tăng trong nhồi máu cơ tim nhưng không đặc hiệu do có mặt rộng rãi (tham khảo tài liệu Chuyển hoá chung, enzyme chẩn đoán)."},
+                    {"text": "Alanin Transaminase (ALT/GPT)", "isCorrect": false, "rationale": "ALT đặc hiệu cho gan."},
+                    {"text": "Troponin T", "isCorrect": false, "rationale": "Troponin là chỉ số đặc hiệu cao nhất."}
+                ]
+            },
+            {
+                "questionNumber": 2,
+                "question": "Sự tăng cao của enzyme nào trong máu là chỉ điểm đặc hiệu nhất cho sự hoại tử tế bào gan cấp tính?",
+                "answerOptions": [
+                    {"text": "Alkaline Phosphatase (ALP)", "isCorrect": false, "rationale": "ALP phản ánh tắc mật/bệnh lý xương."},
+                    {"text": "Gamma-Glutamyl Transpeptidase ($\text{GGT}$)", "isCorrect": false, "rationale": "GGT phản ánh tắc mật/nghiện rượu."},
+                    {"text": "Aspartate Transaminase (AST/GOT)", "isCorrect": false, "rationale": "AST tăng cả ở gan và cơ tim. ALT đặc hiệu cho gan hơn."},
+                    {"text": "Alanine Transaminase (ALT/GPT)", "isCorrect": true, "rationale": "ALT có nồng độ cao nhất và gần như đặc hiệu cho tế bào gan (tham khảo tài liệu Chuyển hóa acid amin, ý nghĩa lâm sàng của Transaminase)."}
+                ]
+            },
+            {
+                "questionNumber": 3,
+                "question": "Ngộ độc Cyanide ($\text{CN}^-$) gây tử vong nhanh chóng vì chất này ức chế vị trí nào trong chuỗi hô hấp tế bào?",
+                "answerOptions": [
+                    {"text": "Vị trí 1 (Phức hợp I)", "isCorrect": false, "rationale": "Bị ức chế bởi Rotenon."},
+                    {"text": "Vị trí 2 (Phức hợp III)", "isCorrect": false, "rationale": "Bị ức chế bởi Antimycin A."},
+                    {"text": "Vị trí 3 (Phức hợp IV - Cytochrom oxidase)", "isCorrect": true, "rationale": "Cyanide ($\text{CN}^-$) và CO ức chế mạnh Phức hợp IV, ngăn cản truyền electron đến $\text{O}_2$ và dừng quá trình tổng hợp $\text{ATP}$ (tham khảo tài liệu Chuyển hoá chung, trang 25)."},
+                    {"text": "ATPase ($\text{ATP}$ Synthase)", "isCorrect": false, "rationale": "Bị ức chế bởi Oligomycin."}
+                ]
+            },
+            {
+                "questionNumber": 4,
+                "question": "Trong bệnh cường giáp (Basedow), triệu chứng **sốt** và **tăng chuyển hóa** được giải thích qua cơ chế nào của hormone Thyroxin lên ty thể?",
+                "answerOptions": [
+                    {"text": "Ức chế Phức hợp IV của chuỗi hô hấp.", "isCorrect": false, "rationale": "Đây là cơ chế của $\text{CN}^-$."},
+                    {"text": "Kích thích quá trình Phosphoryl hóa ($\text{ATP}$ Synthesis).", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Hoạt động như một chất phá ghép (Uncoupler).", "isCorrect": true, "rationale": "Thyroxin, giống như $\text{DNP}$ và Bilirubin, hoạt động như chất phá ghép, giải phóng năng lượng dưới dạng nhiệt 'thừa' thay vì $\text{ATP}$ (tham khảo tài liệu Chuyển hoá chung, trang 25)."},
+                    {"text": "Ức chế vận chuyển $\text{ADP}$ vào ty thể.", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 5,
+                "question": "Thuốc nào sau đây được biết đến là một chất ức chế mạnh Phức hợp I của chuỗi hô hấp tế bào, thường được sử dụng trong nghiên cứu khoa học?",
+                "answerOptions": [
+                    {"text": "Antimycin A", "isCorrect": false, "rationale": "Ức chế Phức hợp III."},
+                    {"text": "Oligomycin", "isCorrect": false, "rationale": "Ức chế $\text{ATP}$ Synthase."},
+                    {"text": "Rotenon", "isCorrect": true, "rationale": "Rotenon là chất ức chế Phức hợp I (Vị trí 1), ngăn $\text{NADH}$ truyền electron (tham khảo tài liệu Chuyển hoá chung, trang 25)."},
+                    {"text": "Carbon Monoxide ($\text{CO}$)", "isCorrect": false, "rationale": "Ức chế Phức hợp IV."}
+                ]
+            },
+            {
+                "questionNumber": 6,
+                "question": "Nếu một bệnh nhân bị thiếu hụt nghiêm trọng $\text{Oxygen}$ ($\text{O}_2$) (ví dụ: sốc), chất chuyển hóa nào sẽ tăng cao trong máu do chuyển hóa yếm khí tăng cường?",
+                "answerOptions": [
+                    {"text": "Glucose", "isCorrect": false, "rationale": "Glucose bị tiêu thụ."},
+                    {"text": "Lactate", "isCorrect": true, "rationale": "Khi thiếu $\text{O}_2$, $\text{Pyruvat}$ chuyển hóa thành $\text{Lactate}$ để tái tạo $\text{NAD}^+$ cho Glycolysis, gây ra nhiễm $\text{Acid Lactate}$."},
+                    {"text": "Acetyl-CoA", "isCorrect": false, "rationale": "Acetyl-CoA tích tụ khi $\text{Krebs}$ bị chặn."},
+                    {"text": "Citrate", "isCorrect": false, "rationale": "Là chất trung gian của chu trình Krebs."}
+                ]
+            },
+            {
+                "questionNumber": 7,
+                "question": "Sự tăng đột ngột Bilirubin tự do trong máu (ví dụ: tan máu) có thể gây tổn thương thần kinh ở trẻ sơ sinh (vàng da nhân) do Bilirubin cũng hoạt động như một chất:",
+                "answerOptions": [
+                    {"text": "Khử hoạt tính enzyme Transaminase.", "isCorrect": false, "rationale": "Không liên quan."},
+                    {"text": "Ức chế vòng Krebs.", "isCorrect": false, "rationale": "Không liên quan."},
+                    {"text": "Phá ghép ($\text{Uncoupler}$) ở ty thể.", "isCorrect": true, "rationale": "Bilirubin tự do là một chất phá ghép, làm giảm tổng hợp $\text{ATP}$ và gây độc tế bào, đặc biệt là tế bào não (tham khảo tài liệu Chuyển hoá chung, trang 25)."},
+                    {"text": "Kích thích tạo acid $\text{Lactate}$.", "isCorrect": false, "rationale": "Không phải cơ chế chính."}
+                ]
+            },
+            {
+                "questionNumber": 8,
+                "question": "Trong trường hợp tổn thương tế bào gan nặng, tỷ lệ AST/ALT thường được sử dụng. Nếu AST/ALT > 1, điều này thường gợi ý bệnh cảnh nào?",
+                "answerOptions": [
+                    {"text": "Viêm gan cấp.", "isCorrect": false, "rationale": "Thường ALT > AST."},
+                    {"text": "Bệnh lý đường mật.", "isCorrect": false, "rationale": "Thường tăng $\text{ALP}$ và $\text{GGT}$."},
+                    {"text": "Xơ gan hoặc viêm gan do rượu.", "isCorrect": true, "rationale": "Khi AST > ALT, thường gặp trong xơ gan hoặc viêm gan do rượu, vì AST cũng có trong ty thể, thoát ra khi tổn thương nghiêm trọng (tham khảo tài liệu lâm sàng Transaminase)."},
+                    {"text": "Tắc nghẽn mạch máu gan.", "isCorrect": false, "rationale": "Không đặc hiệu."}
+                ]
+            },
+            {
+                "questionNumber": 9,
+                "question": "Chất nào sau đây không phải là một enzyme quan trọng trong chẩn đoán tổn thương tụy cấp (Viêm tụy cấp)?",
+                "answerOptions": [
+                    {"text": "Amylase", "isCorrect": false, "rationale": "Tăng cao trong viêm tụy cấp."},
+                    {"text": "Lipase", "isCorrect": false, "rationale": "Đặc hiệu hơn Amylase trong viêm tụy cấp."},
+                    {"text": "Trypsin", "isCorrect": true, "rationale": "Trypsin thường không được dùng để chẩn đoán cấp tính do khó định lượng và không đặc hiệu như Amylase/Lipase (tham khảo tài liệu Chuyển hóa acid amin, Tiêu hóa protid)."},
+                    {"text": "Phospholipase A2", "isCorrect": false, "rationale": "Tăng trong viêm tụy cấp."}
+                ]
+            },
+            {
+                "questionNumber": 10,
+                "question": "Khi thiếu hụt Pyridoxal Phosphat ($\text{PLP}$/Vitamin $\text{B}_6$), phản ứng chuyển hóa nào sau đây bị ảnh hưởng nghiêm trọng nhất?",
+                "answerOptions": [
+                    {"text": "Thủy phân protein.", "isCorrect": false, "rationale": "Là vai trò của enzyme Protease."},
+                    {"text": "Khử amin oxy hóa.", "isCorrect": false, "rationale": "Dùng $\text{FMN}/\text{FAD}/\text{NAD}^+$ ($\text{GLDH}$)."},
+                    {"text": "Trao đổi amin (Transamination) và khử carboxyl (Decarboxylation).", "isCorrect": true, "rationale": "PLP là coenzym bắt buộc của cả enzyme Transaminase và Decarboxylase (tham khảo tài liệu Chuyển hóa acid amin, trang 6, 20)."},
+                    {"text": "Tổng hợp $\text{Ure}$ trong chu trình $\text{Ure}$.", "isCorrect": false, "rationale": "Không liên quan trực tiếp."}
+                ]
+            },
+            {
+                "questionNumber": 11,
+                "question": "Trong hội chứng Kearns-Sayre, do lỗi $\text{DNA}$ ty thể, quá trình nào bị suy giảm trực tiếp dẫn đến các bệnh lý cơ và thần kinh?",
+                "answerOptions": [
+                    {"text": "Tổng hợp $\text{DNA}$ và $\text{RNA}$.", "isCorrect": false, "rationale": "Không phải chính xác."},
+                    {"text": "Chu trình $\text{Krebs}$ (Tricarboxylic Acid Cycle).", "isCorrect": false, "rationale": "Chỉ là một phần."},
+                    {"text": "Phosphoryl hóa $\text{Oxy}$ hóa (Oxidative Phosphorylation).", "isCorrect": true, "rationale": "Lỗi $\text{DNA}$ ty thể ảnh hưởng đến các phức hợp trong chuỗi hô hấp và $\text{ATP}$ synthase, làm giảm $\text{ATP}$ nghiêm trọng, ảnh hưởng đến mô cần nhiều năng lượng như cơ, não."},
+                    {"text": "Sự hấp thu $\text{Glucose}$.", "isCorrect": false, "rationale": "Không phải nguyên nhân chính."}
+                ]
+            },
+            {
+                "questionNumber": 12,
+                "question": "$\text{CO}$ (Carbon Monoxide) gây ngộ độc vì nó cạnh tranh với $\text{O}_2$ gắn vào $\text{Hemoglobin}$, đồng thời ức chế enzyme nào trong ty thể?",
+                "answerOptions": [
+                    {"text": "Lactate Dehydrogenase", "isCorrect": false, "rationale": "Không phải."},
+                    {"text": "Cytochrom Oxidase (Phức hợp IV)", "isCorrect": true, "rationale": "Giống như $\text{CN}^-$, $\text{CO}$ ức chế Phức hợp IV, ngăn cản electron truyền đến $\text{O}_2$ (tham khảo tài liệu Chuyển hoá chung, trang 25)."},
+                    {"text": "Succinate Dehydrogenase", "isCorrect": false, "rationale": "Phức hợp II."},
+                    {"text": "$\text{ATP}$ Synthase", "isCorrect": false, "rationale": "Phức hợp V."}
+                ]
+            },
+            {
+                "questionNumber": 13,
+                "question": "Sự tăng cao của Isoenzyme $\text{CK}$-$\text{MB}$ trong máu thường là dấu hiệu quan trọng để chẩn đoán tình trạng nào sau đây?",
+                "answerOptions": [
+                    {"text": "Viêm tụy cấp.", "isCorrect": false, "rationale": "Amylase, Lipase."},
+                    {"text": "Tổn thương cơ vân (tiêu cơ vân).", "isCorrect": false, "rationale": "Chủ yếu tăng $\text{CK}$-$\text{MM}$."},
+                    {"text": "Nhồi máu cơ tim.", "isCorrect": true, "rationale": "CK-MB là dạng enzyme Creatine Kinase đặc trưng cho cơ tim, tăng cao trong nhồi máu."},
+                    {"text": "Viêm gan cấp.", "isCorrect": false, "rationale": "ALT, AST."}
+                ]
+            },
+            {
+                "questionNumber": 14,
+                "question": "$\text{Acetyl-CoA}$ được coi là 'trung tâm' trong chuyển hóa. Nó được tạo ra từ thoái hóa chất nào sau đây?",
+                "answerOptions": [
+                    {"text": "Chỉ $\text{Glucose}$ và một số $\text{Acid Amin}$.", "isCorrect": false, "rationale": "Thiếu $\text{Acid Béo}$."},
+                    {"text": "Chỉ $\text{Triglycerid}$ và $\text{Phospholipid}$.", "isCorrect": false, "rationale": "Thiếu $\text{Glucose}$ và $\text{Acid Amin}$."},
+                    {"text": "Thoái hóa $\text{Glucose}$ (qua $\text{Pyruvat}$), $\text{Acid Béo}$ và $\text{Acid Amin}$ sinh $\text{ceton}$.", "isCorrect": true, "rationale": "Acetyl-CoA là điểm hội tụ của thoái hóa Glucid, Lipid và Protid (tham khảo tài liệu Chuyển hóa chung)."},
+                    {"text": "Chỉ thoái hóa $\text{Purin}$ và $\text{Pyrimidin}$.", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 15,
+                "question": "Thuốc nào được sử dụng như một chất phá ghép trong quá khứ để giảm cân, nhưng bị cấm do gây sốt cao, mất nước và tử vong?",
+                "answerOptions": [
+                    {"text": "Aspirin", "isCorrect": false, "rationale": "Giảm đau, kháng viêm."},
+                    {"text": "2,4-Dinitrophenol ($\text{DNP}$)", "isCorrect": true, "rationale": "DNP là chất phá ghép điển hình, gây tăng nhiệt độ cơ thể không kiểm soát (tham khảo tài liệu Chuyển hoá chung, trang 25)."},
+                    {"text": "Penicillin", "isCorrect": false, "rationale": "Kháng sinh."},
+                    {"text": "Statins", "isCorrect": false, "rationale": "Hạ Cholesterol."}
+                ]
+            },
+
+            // --- PHẦN 2: CHUYỂN HÓA ACID AMIN VÀ LÂM SÀNG (20 CÂU) ---
+            {
+                "questionNumber": 16,
+                "question": "Trong bệnh lý suy gan nặng, chỉ số nào sau đây được kỳ vọng sẽ tăng cao nhất trong máu và gây nhiễm độc thần kinh (bệnh não gan)?",
+                "answerOptions": [
+                    {"text": "Ure", "isCorrect": false, "rationale": "Ure giảm do gan không tổng hợp được."},
+                    {"text": "Acid $\text{Lactate}$", "isCorrect": false, "rationale": "Không phải chỉ số chính."},
+                    {"text": "Amoniac ($\text{NH}_3$)", "isCorrect": true, "rationale": "Gan là cơ quan duy nhất thực hiện chu trình $\text{Ure}$. Suy gan làm giảm tổng hợp $\text{Ure}$ và tăng $\text{NH}_3$ trong máu, gây độc thần kinh (tham khảo tài liệu Chuyển hóa acid amin, trang 11)."},
+                    {"text": "Creatinin", "isCorrect": false, "rationale": "Phản ánh chức năng thận."}
+                ]
+            },
+            {
+                "questionNumber": 17,
+                "question": "Trong bệnh lý suy thận mạn, chỉ số nào sau đây được kỳ vọng sẽ tăng cao nhất trong máu do giảm khả năng thải trừ?",
+                "answerOptions": [
+                    {"text": "Amoniac ($\text{NH}_3$)", "isCorrect": false, "rationale": "NH₃ được gan chuyển thành $\text{Ure}$."},
+                    {"text": "Bilirubin", "isCorrect": false, "rationale": "Phản ánh chức năng gan/tan máu."},
+                    {"text": "Ure và Creatinin", "isCorrect": true, "rationale": "Ure là sản phẩm cuối cùng của $\text{Nitơ}$, thải qua thận. Suy thận làm Ure và Creatinin tăng cao (tham khảo tài liệu Chuyển hóa acid amin, mục tiêu 2)."},
+                    {"text": "Acid $\text{Béo}$ tự do", "isCorrect": false, "rationale": "Không liên quan trực tiếp."}
+                ]
+            },
+            {
+                "questionNumber": 18,
+                "question": "Hội chứng Phenylketonuria ($\text{PKU}$) là do thiếu hụt enzyme nào, dẫn đến tích lũy $\text{Phenylalanin}$ trong máu và gây thiểu năng trí tuệ?",
+                "answerOptions": [
+                    {"text": "Tyrosinase", "isCorrect": false, "rationale": "Thiếu gây $\text{Bạch Tạng}$."},
+                    {"text": "Homogentisate Oxidase", "isCorrect": false, "rationale": "Thiếu gây $\text{Alkaptonuria}$."},
+                    {"text": "Phenylalanin Hydroxylase", "isCorrect": true, "rationale": "Enzyme này chuyển $\text{Phenylalanin}$ thành $\text{Tyrosin}$. Thiếu nó gây $\text{PKU}$ (một lỗi bẩm sinh chuyển hóa $\text{Acid Amin}$)."},
+                    {"text": "Tyrosin Transaminase", "isCorrect": false, "rationale": "Không liên quan."}
+                ]
+            },
+            {
+                "questionNumber": 19,
+                "question": "Định lượng $\text{Acid Uric}$ trong máu được sử dụng chủ yếu để chẩn đoán bệnh nào sau đây?",
+                "answerOptions": [
+                    {"text": "Đái tháo đường.", "isCorrect": false, "rationale": "Glucose."},
+                    {"text": "Gout (Thống phong).", "isCorrect": true, "rationale": "Gout là bệnh do tăng sản xuất hoặc giảm thải trừ $\text{Acid Uric}$ (sản phẩm thoái hóa $\text{Purin}$), dẫn đến lắng đọng $\text{Urat}$."},
+                    {"text": "Bệnh Parkinson.", "isCorrect": false, "rationale": "Không liên quan."},
+                    {"text": "Xơ gan.", "isCorrect": false, "rationale": "ALT, AST."}
+                ]
+            },
+            {
+                "questionNumber": 20,
+                "question": "Tích lũy chất nào sau đây gây ra bệnh $\text{Alkaptonuria}$ (tiểu đen) và viêm khớp do lắng đọng sắc tố ở mô liên kết?",
+                "answerOptions": [
+                    {"text": "Acid $\text{Homogentisic}$", "isCorrect": true, "rationale": "Do thiếu $\text{Homogentisate Oxidase}$ trong con đường thoái hóa $\text{Tyrosin}$ (tham khảo lỗi chuyển hóa $\text{Acid Amin}$)"},
+                    {"text": "Phenylpyruvat", "isCorrect": false, "rationale": "Tích lũy trong $\text{PKU}$."},
+                    {"text": "Acid $\text{Malonic}$", "isCorrect": false, "rationale": "Không liên quan."},
+                    {"text": "$\text{NH}_3$", "isCorrect": false, "rationale": "Tích lũy trong suy gan."}
+                ]
+            },
+            {
+                "questionNumber": 21,
+                "question": "Trong phản ứng dị ứng hoặc sốc phản vệ, sự giải phóng quá mức $\text{Histamin}$ từ $\text{Histidin}$ gây ra tác dụng sinh học nào?",
+                "answerOptions": [
+                    {"text": "Ức chế thần kinh trung ương.", "isCorrect": false, "rationale": "Vai trò của $\text{GABA}$."},
+                    {"text": "Co mạch máu và tăng huyết áp.", "isCorrect": false, "rationale": "Histamin gây giãn mạch."},
+                    {"text": "Giãn mạch, tăng tính thấm mao mạch và co cơ trơn phế quản.", "isCorrect": true, "rationale": "Histamin là amin sinh học gây ra các triệu chứng dị ứng và sốc phản vệ (tham khảo tài liệu Chuyển hóa acid amin, trang 21)."},
+                    {"text": "Kích thích tổng hợp $\text{Melanin}$.", "isCorrect": false, "rationale": "Tyrosin."}
+                ]
+            },
+            {
+                "questionNumber": 22,
+                "question": "Thuốc chống động kinh thường hoạt động bằng cách tăng cường tác dụng của $\text{GABA}$ ($\text{Acid } \gamma\text{-aminobutyric}$). $\text{GABA}$ được tổng hợp bằng cách khử carboxyl của acid amin nào?",
+                "answerOptions": [
+                    {"text": "Glycin", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Tryptophan", "isCorrect": false, "rationale": "Tạo $\text{Serotonin}$."},
+                    {"text": "Glutamat", "isCorrect": true, "rationale": "Glutamat $\to$ $\text{GABA}$ nhờ enzyme $\text{Glutamat Decarboxylase}$ (tham khảo tài liệu Chuyển hóa acid amin, trang 21)."},
+                    {"text": "Aspartat", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 23,
+                "question": "Tổn thương tế bào cơ vân (ví dụ: chấn thương nặng, tiêu cơ vân) sẽ gây tăng cao chủ yếu enzyme nào trong máu?",
+                "answerOptions": [
+                    {"text": "ALT/GPT", "isCorrect": false, "rationale": "Gan."},
+                    {"text": "Lipase", "isCorrect": false, "rationale": "Tụy."},
+                    {"text": "CK-$\text{MM}$ (Creatine Kinase $\text{MM}$)", "isCorrect": true, "rationale": "CK-MM là isoenzyme chủ yếu trong cơ vân, tăng cao trong các bệnh lý cơ."},
+                    {"text": "GGT", "isCorrect": false, "rationale": "Mật/Rượu."}
+                ]
+            },
+            {
+                "questionNumber": 24,
+                "question": "Trong $\text{Ure}$ máu tăng cao (suy thận), bệnh nhân cần hạn chế chế độ ăn giàu chất nào nhất?",
+                "answerOptions": [
+                    {"text": "Carbohydrate.", "isCorrect": false, "rationale": "Không phải chính xác."},
+                    {"text": "Chất béo (Lipid).", "isCorrect": false, "rationale": "Không phải chính xác."},
+                    {"text": "Protein (Protid).", "isCorrect": true, "rationale": "Hạn chế $\text{Protid}$ để giảm lượng $\text{Acid Amin}$ thoái hóa, từ đó giảm sản xuất $\text{Ure}$ (tham khảo tài liệu Chuyển hóa acid amin, ý nghĩa lâm sàng)."},
+                    {"text": "Vitamin.", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 25,
+                "question": "Sự thiếu hụt acid amin nào có thể gây bệnh còi xương và viêm da, vì nó là tiền chất của $\text{Niacin}$ (Vitamin $\text{B}_3$)?",
+                "answerOptions": [
+                    {"text": "Methionin", "isCorrect": false, "rationale": "Cho nhóm methyl."},
+                    {"text": "Tryptophan", "isCorrect": true, "rationale": "Tryptophan là tiền chất để tổng hợp $\text{Acid Nicotinic}$ (Niacin) (tham khảo tài liệu Chuyển hóa acid amin, trang 25)."},
+                    {"text": "Lysin", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Alanin", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 26,
+                "question": "Cơ chế chính giải thích tình trạng hôn mê trong bệnh não gan là do sự tích lũy chất độc nào trong hệ thần kinh?",
+                "answerOptions": [
+                    {"text": "Ure.", "isCorrect": false, "rationale": "Ure ít độc hơn $\text{NH}_3$."},
+                    {"text": "Acid $\text{Lactate}$.", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Amoniac ($\text{NH}_3$).", "isCorrect": true, "rationale": "$\text{NH}_3$ gây độc trực tiếp lên tế bào thần kinh, làm giảm $\text{Glutamat}$ (tiền chất $\text{GABA}$) và làm phù não."},
+                    {"text": "$\text{Acid } \alpha\text{-cetonic}$.", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 27,
+                "question": "Trong điều trị tăng $\text{NH}_3$ máu, $\text{Lactulose}$ được sử dụng để giảm $\text{NH}_3$ bằng cách nào?",
+                "answerOptions": [
+                    {"text": "Kích thích $\text{Glutamin Synthetase}$ ở gan.", "isCorrect": false, "rationale": "Không phải."},
+                    {"text": "Làm acid hóa ruột già, chuyển $\text{NH}_3$ thành $\text{NH}_4^+$ và giữ lại để thải qua phân.", "isCorrect": true, "rationale": "Lactulose chuyển hóa thành $\text{acid}$ trong ruột, bẫy $\text{NH}_3$ thành $\text{NH}_4^+$ (không hấp thu) và tống xuất."},
+                    {"text": "Kích thích hoạt động của $\text{Carbamoylphosphat Synthetase I}$.", "isCorrect": false, "rationale": "Không phải."},
+                    {"text": "Ức chế sản xuất $\text{Ure}$ ở gan.", "isCorrect": false, "rationale": "Không phải."}
+                ]
+            },
+            {
+                "questionNumber": 28,
+                "question": "Enzyme nào là chỉ số đặc trưng cho tổn thương đường mật và thường tăng cao ở bệnh nhân nghiện rượu mạn tính?",
+                "answerOptions": [
+                    {"text": "ALT", "isCorrect": false, "rationale": "Gan."},
+                    {"text": "LDH", "isCorrect": false, "rationale": "Cơ, tim, gan."},
+                    {"text": "Gamma-Glutamyl Transpeptidase ($\text{GGT}$)", "isCorrect": true, "rationale": "GGT là enzyme đặc trưng cho màng tế bào ống mật, rất nhạy với tổn thương do rượu và tắc mật."},
+                    {"text": "CK", "isCorrect": false, "rationale": "Cơ, tim."}
+                ]
+            },
+            {
+                "questionNumber": 29,
+                "question": "Thuốc chống ung thư $\text{L-Asparaginase}$ hoạt động bằng cách thủy phân $\text{Asparagin}$ $\to$ $\text{Aspartat}$ và $\text{NH}_3$. Mục đích của việc này là gì?",
+                "answerOptions": [
+                    {"text": "Tăng thải $\text{NH}_3$ qua thận.", "isCorrect": false, "rationale": "Không phải."},
+                    {"text": "Tăng cường tổng hợp $\text{Purin}$.", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Làm acid amin thiết yếu cho tế bào ung thư bị thiếu hụt.", "isCorrect": true, "rationale": "Một số tế bào ung thư không tự tổng hợp được $\text{Asparagin}$ và phụ thuộc vào nguồn ngoại sinh; enzyme này cắt nguồn cung cấp đó."},
+                    {"text": "Khử độc $\text{Amoniac}$.", "isCorrect": false, "rationale": "Tăng $\text{NH}_3$ máu là tác dụng phụ."}
+                ]
+            },
+            {
+                "questionNumber": 30,
+                "question": "Tình trạng $\text{Acid Uric}$ cao kéo dài không chỉ gây $\text{Gout}$ mà còn tăng nguy cơ bệnh lý nào khác?",
+                "answerOptions": [
+                    {"text": "Loãng xương.", "isCorrect": false, "rationale": "Không liên quan."},
+                    {"text": "Sỏi thận (Sỏi $\text{Urat}$) và suy thận.", "isCorrect": true, "rationale": "$\text{Acid Uric}$ có thể kết tủa tạo sỏi thận và gây tổn thương thận."},
+                    {"text": "Bệnh $\text{PKU}$.", "isCorrect": false, "rationale": "Không liên quan."},
+                    {"text": "Nhồi máu cơ tim.", "isCorrect": false, "rationale": "Không phải chính xác."}
+                ]
+            },
+            {
+                "questionNumber": 31,
+                "question": "Trong chẩn đoán $\text{Bạch Tạng}$ ($\text{Albinism}$), sự thiếu hụt enzyme nào ngăn cản $\text{Tyrosin}$ tổng hợp $\text{Melanin}$?",
+                "answerOptions": [
+                    {"text": "Tyrosinase", "isCorrect": true, "rationale": "Tyrosinase xúc tác bước đầu trong con đường tổng hợp Melanin từ $\text{Tyrosin}$ (tham khảo lỗi chuyển hóa $\text{Acid Amin}$)"},
+                    {"text": "Glutamat Dehydrogenase", "isCorrect": false, "rationale": "Khử amin $\text{Glutamat}$."},
+                    {"text": "Aspartat Transaminase", "isCorrect": false, "rationale": "Trao đổi amin."},
+                    {"text": "Carbamoylphosphat Synthetase I", "isCorrect": false, "rationale": "Chu trình $\text{Ure}$."}
+                ]
+            },
+            {
+                "questionNumber": 32,
+                "question": "Nếu $\text{Methionin}$ là acid amin thiết yếu, việc thiếu hụt nó có thể ảnh hưởng đến tổng hợp chất nào là dạng dự trữ năng lượng cao trong cơ?",
+                "answerOptions": [
+                    {"text": "Carnitin", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Ure", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Creatinphosphat", "isCorrect": true, "rationale": "Methionin (dưới dạng $\text{SAM}$) cung cấp nhóm methyl để hoàn tất tổng hợp $\text{Creatinphosphat}$ ($\text{Arg}$, $\text{Gly}$, $\text{Met}$) (tham khảo tài liệu Chuyển hóa acid amin, trang 26)."},
+                    {"text": "$\text{Hemoglobin}$", "isCorrect": false, "rationale": "Chủ yếu cần $\text{Glycin}$."}
+                ]
+            },
+            {
+                "questionNumber": 33,
+                "question": "Một người bị rối loạn chu trình $\text{Ure}$ bẩm sinh, dẫn đến tích lũy $\text{Citrulin}$ trong máu. Nguyên nhân có thể là thiếu hụt enzyme nào?",
+                "answerOptions": [
+                    {"text": "Arginase.", "isCorrect": false, "rationale": "Thiếu gây $\text{Tăng Arginin}$ máu."},
+                    {"text": "Carbamoylphosphat Synthetase I (CPS I).", "isCorrect": false, "rationale": "Thiếu CPS I gây tích lũy $\text{NH}_3$ và giảm $\text{Citrulin}$."},
+                    {"text": "Argininosuccinat Synthetase.", "isCorrect": true, "rationale": "Enzyme này kết hợp $\text{Citrulin}$ và $\text{Aspartat}$. Thiếu nó gây tích lũy $\text{Citrulin}$ (tham khảo tài liệu Chuyển hóa acid amin, trang 14)."},
+                    {"text": "Ornithin Transcarbamylase (OTC).", "isCorrect": false, "rationale": "Thiếu OTC gây tích lũy $\text{Carbamoylphosphat}$ và $\text{NH}_3$."}
+                ]
+            },
+            {
+                "questionNumber": 34,
+                "question": "Serotonin là chất dẫn truyền thần kinh quan trọng điều chỉnh giấc ngủ, tâm trạng. Nó được tổng hợp từ acid amin nào?",
+                "answerOptions": [
+                    {"text": "Tyrosin", "isCorrect": false, "rationale": "Tạo $\text{Catecholamine}$."},
+                    {"text": "Tryptophan", "isCorrect": true, "rationale": "Tryptophan $\to$ 5-Hydroxytryptophan $\to$ $\text{Serotonin}$ (5-HT) (tham khảo tài liệu Chuyển hóa $\text{Acid Amin}$)"},
+                    {"text": "Glutamat", "isCorrect": false, "rationale": "Tạo $\text{GABA}$."},
+                    {"text": "Glycin", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 35,
+                "question": "Trong điều trị nhiễm độc $\text{Amoniac}$ cấp (bệnh não gan), $\text{Arginin}$ thường được truyền để:",
+                "answerOptions": [
+                    {"text": "Cung cấp năng lượng cho tế bào gan.", "isCorrect": false, "rationale": "Không phải."},
+                    {"text": "Hoạt hóa $\text{Glutamin Synthetase}$ ở não.", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Cung cấp chất mồi cho chu trình $\text{Ure}$ để chuyển hóa $\text{NH}_3$ nhanh hơn.", "isCorrect": true, "rationale": "Arginin có vai trò điều hòa $\text{N-Acetylglutamate}$ và cung cấp chất cho chu trình Ure, giúp thải $\text{NH}_3$ (tham khảo tài liệu Chuyển hóa $\text{Acid Amin}$)"},
+                    {"text": "Tạo ra $\text{Acid Béo}$ ngắn.", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+
+            // --- PHẦN 3: CHUYỂN HÓA LIPID VÀ LÂM SÀNG (15 CÂU) ---
+            {
+                "questionNumber": 36,
+                "question": "Sự tăng cao nồng độ $\text{LDL}$-$\text{Cholesterol}$ trong máu trực tiếp dẫn đến bệnh lý nào sau đây?",
+                "answerOptions": [
+                    {"text": "Sỏi mật.", "isCorrect": false, "rationale": "Liên quan $\text{Cholesterol}$ tự do."},
+                    {"text": "Xơ vữa động mạch.", "isCorrect": true, "rationale": "LDL vận chuyển $\text{Cholesterol}$ từ gan ra mô. LDL bị $\text{Oxy}$ hóa là nguyên nhân chính tạo $\text{Tế Bào Bọt}$ và $\text{Xơ Vữa Động Mạch}$ (tham khảo tài liệu Chuyển hóa $\text{Lipid}$, trang 11)."},
+                    {"text": "Viêm tụy cấp.", "isCorrect": false, "rationale": "Liên quan $\text{Triglycerid}$ rất cao."},
+                    {"text": "Bệnh $\text{Gout}$.", "isCorrect": false, "rationale": "Acid $\text{Uric}$."}
+                ]
+            },
+            {
+                "questionNumber": 37,
+                "question": "$\text{Cholesterol}$ được gọi là 'tốt' vì $\text{HDL}$ có chức năng lâm sàng quan trọng nào?",
+                "answerOptions": [
+                    {"text": "Hấp thu $\text{Acid Béo}$ từ ruột vào máu.", "isCorrect": false, "rationale": "Vai trò của $\text{Chylomicron}$."},
+                    {"text": "Vận chuyển $\text{Cholesterol}$ dư thừa từ mô ngoại vi về gan để thải trừ.", "isCorrect": true, "rationale": "HDL thực hiện vận chuyển ngược $\text{Cholesterol}$ (Reverse $\text{Cholesterol}$ $\text{Transport}$), giúp bảo vệ mạch máu (tham khảo tài liệu Chuyển hóa $\text{Lipid}$, trang 12)."},
+                    {"text": "Vận chuyển $\text{Triglycerid}$ nội sinh.", "isCorrect": false, "rationale": "Vai trò của $\text{VLDL}$."},
+                    {"text": "Tổng hợp $\text{Acid Mật}$ ở ruột.", "isCorrect": false, "rationale": "Acid Mật tổng hợp ở gan."}
+                ]
+            },
+            {
+                "questionNumber": 38,
+                "question": "$\text{Acid Béo}$ được $\text{Oxy}$ hóa trong $\beta$-$\text{Oxy}$ hóa. Chất nào sau đây là sản phẩm cuối cùng của $\beta$-$\text{Oxy}$ hóa $\text{Acid Béo}$ mạch chẵn?",
+                "answerOptions": [
+                    {"text": "Propionyl-$\text{CoA}$.", "isCorrect": false, "rationale": "Sản phẩm của $\text{Acid Béo}$ mạch lẻ."},
+                    {"text": "Citrat.", "isCorrect": false, "rationale": "Chất trung gian $\text{Krebs}$."},
+                    {"text": "Acetyl-$\text{CoA}$.", "isCorrect": true, "rationale": "Mỗi chu trình $\beta$-$\text{Oxy}$ hóa tạo ra một $\text{Acetyl-CoA}$ (tham khảo tài liệu Chuyển hóa $\text{Lipid}$)"},
+                    {"text": "Pyruvat.", "isCorrect": false, "rationale": "Sản phẩm $\text{Glycolysis}$."}
+                ]
+            },
+            {
+                "questionNumber": 39,
+                "question": "Trong bệnh $\text{Đái Tháo Đường}$ không được kiểm soát, sự tăng sản xuất $\text{Ceton}$ (Ketogenesis) xảy ra chủ yếu ở cơ quan nào?",
+                "answerOptions": [
+                    {"text": "Thận.", "isCorrect": false, "rationale": "Thải $\text{Ceton}$."},
+                    {"text": "Cơ vân.", "isCorrect": false, "rationale": "Sử dụng $\text{Ceton}$."},
+                    {"text": "Gan.", "isCorrect": true, "rationale": "Gan là cơ quan chính sản xuất $\text{Ceton}$ ($\text{Acetoacetat}$, $\text{3-Hydroxybutyrat}$) từ $\text{Acetyl-CoA}$ (tham khảo tài liệu Chuyển hóa $\text{Lipid}$)"},
+                    {"text": "Não.", "isCorrect": false, "rationale": "Sử dụng $\text{Ceton}$."}
+                ]
+            },
+            {
+                "questionNumber": 40,
+                "question": "Sự tích lũy thể $\text{Ceton}$ trong máu dẫn đến biến chứng $\text{nhiễm toan}$ (Acidosis) nào ở bệnh nhân $\text{Đái Tháo Đường}$ type 1?",
+                "answerOptions": [
+                    {"text": "Nhiễm toan $\text{Lactate}$.", "isCorrect": false, "rationale": "Thiếu $\text{O}_2$."},
+                    {"text": "Nhiễm toan $\text{Ceton}$ ($\text{Diabetic Ketoacidosis}$ - $\text{DKA}$)", "isCorrect": true, "rationale": "Thân $\text{Ceton}$ là các $\text{Acid}$ yếu, tích lũy làm giảm $\text{pH}$ máu (tham khảo tài liệu Chuyển hóa $\text{Lipid}$)"},
+                    {"text": "Nhiễm toan hô hấp.", "isCorrect": false, "rationale": "Hạn chế thông khí."},
+                    {"text": "Nhiễm toan chuyển hóa do suy thận.", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 41,
+                "question": "$\text{Chylomicron}$ (dạng $\text{Lipoprotein}$ lớn nhất) có vai trò chính là gì trong lâm sàng?",
+                "answerOptions": [
+                    {"text": "Vận chuyển $\text{Cholesterol}$ nội sinh.", "isCorrect": false, "rationale": "VLDL, LDL."},
+                    {"text": "Vận chuyển $\text{Lipid}$ từ ruột vào máu (chủ yếu là $\text{Triglycerid}$ ngoại sinh).", "isCorrect": true, "rationale": "Chylomicron được tổng hợp ở ruột, vận chuyển $\text{Triglycerid}$ từ thức ăn (tham khảo tài liệu Chuyển hóa $\text{Lipid}$)"},
+                    {"text": "Vận chuyển $\text{Cholesterol}$ ngược về gan.", "isCorrect": false, "rationale": "HDL."},
+                    {"text": "Điều hòa $\text{Apoprotein}$ máu.", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 42,
+                "question": "Sự tăng $\text{Triglycerid}$ máu quá cao ($\text{> 1000 mg/dL}$) có nguy cơ gây ra biến chứng cấp tính nào?",
+                "answerOptions": [
+                    {"text": "Xơ vữa động mạch.", "isCorrect": false, "rationale": "Nguy cơ mạn tính."},
+                    {"text": "Hội chứng chuyển hóa.", "isCorrect": false, "rationale": "Nguy cơ mạn tính."},
+                    {"text": "Viêm tụy cấp.", "isCorrect": true, "rationale": "Tăng $\text{Triglycerid}$ máu nghiêm trọng là nguyên nhân phổ biến gây viêm tụy cấp."},
+                    {"text": "Bệnh $\text{Gout}$.", "isCorrect": false, "rationale": "Không liên quan."}
+                ]
+            },
+            {
+                "questionNumber": 43,
+                "question": "Thuốc nhóm $\text{Statins}$ (như $\text{Atorvastatin}$) hoạt động bằng cách ức chế enzyme nào để giảm tổng hợp $\text{Cholesterol}$?",
+                "answerOptions": [
+                    {"text": "$\text{Lipase}$ (Tiêu hóa $\text{Lipid}$).", "isCorrect": false, "rationale": "Thuốc $\text{Orlistat}$."},
+                    {"text": "$\text{HMG-CoA Reductase}$.", "isCorrect": true, "rationale": "HMG-CoA Reductase là enzyme kiểm soát tốc độ tổng hợp $\text{Cholesterol}$ (tham khảo tài liệu Chuyển hóa $\text{Lipid}$)"},
+                    {"text": "$\text{Acetyl-CoA Carboxylase}$.", "isCorrect": false, "rationale": "Tổng hợp $\text{Acid Béo}$."},
+                    {"text": "$\text{Carnitine Acyltransferase}$.", "isCorrect": false, "rationale": "Vận chuyển $\text{Acid Béo}$."}
+                ]
+            },
+            {
+                "questionNumber": 44,
+                "question": "Gan nhiễm mỡ ($\text{Fatty Liver}$) xảy ra khi có sự mất cân bằng giữa:",
+                "answerOptions": [
+                    {"text": "Tổng hợp $\text{Cholesterol}$ và thải trừ $\text{Cholesterol}$.", "isCorrect": false, "rationale": "Không chính xác."},
+                    {"text": "Sản xuất $\text{Glucagon}$ và $\text{Insulin}$.", "isCorrect": false, "rationale": "Chỉ là yếu tố gián tiếp."},
+                    {"text": "Tổng hợp $\text{Triglycerid}$ và $\text{Tổng hợp Lipoprotein}$ để vận chuyển $\text{Triglycerid}$ ra khỏi gan.", "isCorrect": true, "rationale": "Nếu $\text{Triglycerid}$ được tổng hợp nhanh hơn tốc độ tạo $\text{VLDL}$ để xuất khỏi gan, $\text{Triglycerid}$ sẽ tích lũy trong gan."},
+                    {"text": "Thoái hóa $\text{Acid Béo}$ và $\text{Tổng hợp Acid Béo}$.", "isCorrect": false, "rationale": "Không chính xác."}
+                ]
+            },
+            {
+                "questionNumber": 45,
+                "question": "Sự $\text{Oxy}$ hóa $\text{LDL}$ xảy ra ở thành mạch máu được coi là bước khởi đầu quan trọng nhất trong quá trình hình thành bệnh lý nào?",
+                "answerOptions": [
+                    {"text": "Gout.", "isCorrect": false, "rationale": "Không liên quan."},
+                    {"text": "Xơ vữa động mạch.", "isCorrect": true, "rationale": "LDL bị $\text{Oxy}$ hóa được các đại thực bào ăn vào, biến thành $\text{Tế Bào Bọt}$ (tham khảo tài liệu Chuyển hóa $\text{Lipid}$, trang 11)."},
+                    {"text": "Bệnh $\text{Alzheimer}$.", "isCorrect": false, "rationale": "Không liên quan."},
+                    {"text": "Thiếu $\text{Vitamin D}$.", "isCorrect": false, "rationale": "Không liên quan."}
+                ]
+            },
+            {
+                "questionNumber": 46,
+                "question": "Apoprotein nào có vai trò hoạt hóa $\text{Lipoprotein Lipase}$ ($\text{LPL}$), giúp giải phóng $\text{Acid Béo}$ từ $\text{Triglycerid}$ của $\text{Chylomicron}$ và $\text{VLDL}$?",
+                "answerOptions": [
+                    {"text": "ApoB-100", "isCorrect": false, "rationale": "Cấu trúc $\text{LDL}$."},
+                    {"text": "ApoE", "isCorrect": false, "rationale": "Thụ thể."},
+                    {"text": "ApoC-II", "isCorrect": true, "rationale": "ApoC-II là $\text{Activator}$ của $\text{LPL}$ (tham khảo tài liệu Chuyển hóa $\text{Lipid}$)"},
+                    {"text": "ApoA-I", "isCorrect": false, "rationale": "Cấu trúc $\text{HDL}$."}
+                ]
+            },
+            {
+                "questionNumber": 47,
+                "question": "Trong $\text{Đái Tháo Đường}$, $\text{Insulin}$ giảm khiến hoạt động của $\text{Hormone-Sensitive Lipase}$ ($\text{HSL}$) ở mô mỡ tăng lên, dẫn đến:",
+                "answerOptions": [
+                    {"text": "Tăng tổng hợp $\text{Triglycerid}$.", "isCorrect": false, "rationale": "Giảm tổng hợp."},
+                    {"text": "Tăng huy động $\text{Acid Béo}$ tự do vào máu.", "isCorrect": true, "rationale": "HSL phá vỡ $\text{Triglycerid}$ dự trữ, giải phóng $\text{Acid Béo}$ tự do $\to$ Gan dùng làm $\text{Ketogenesis}$ (tham khảo tài liệu Chuyển hóa $\text{Lipid}$)"},
+                    {"text": "Giảm $\beta$-$\text{Oxy}$ hóa.", "isCorrect": false, "rationale": "Tăng $\beta$-$\text{Oxy}$ hóa."},
+                    {"text": "Giảm sản xuất $\text{Ceton}$.", "isCorrect": false, "rationale": "Tăng sản xuất $\text{Ceton}$."}
+                ]
+            },
+            {
+                "questionNumber": 48,
+                "question": "Thuốc $\text{Probucol}$ có tác dụng hạn chế $\text{Xơ Vữa Động Mạch}$ bằng cách nào?",
+                "answerOptions": [
+                    {"text": "Ức chế $\text{HMG-CoA Reductase}$.", "isCorrect": false, "rationale": "Statins."},
+                    {"text": "Giảm hấp thu $\text{Cholesterol}$ ở ruột.", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Ức chế sự $\text{Oxy}$ hóa $\text{LDL}$.", "isCorrect": true, "rationale": "Các thuốc chống $\text{Oxy}$ hóa như $\text{Probucol}$ và $\text{Vitamin E}$ có tác dụng này (tham khảo tài liệu Chuyển hóa $\text{Lipid}$, trang 11)."},
+                    {"text": "Tăng cường hoạt tính $\text{LPL}$.", "isCorrect": false, "rationale": "Không đúng."}
+                ]
+            },
+            {
+                "questionNumber": 49,
+                "question": "Sản phẩm $\text{Acid Mật}$ được tổng hợp từ chất nào trong cơ thể?",
+                "answerOptions": [
+                    {"text": "Acid $\text{Oleic}$.", "isCorrect": false, "rationale": "Acid $\text{Béo}$."},
+                    {"text": "$\text{Phospholipid}$.", "isCorrect": false, "rationale": "Không đúng."},
+                    {"text": "Cholesterol.", "isCorrect": true, "rationale": "$\text{Acid Mật}$ được tổng hợp từ $\text{Cholesterol}$ ở gan, là con đường chính thải trừ $\text{Cholesterol}$ (tham khảo tài liệu Chuyển hóa $\text{Lipid}$)"},
+                    {"text": "$\text{Acetyl-CoA}$", "isCorrect": false, "rationale": "Tiền chất $\text{Cholesterol}$."}
+                ]
+            },
+            {
+                "questionNumber": 50,
+                "question": "Thiếu hụt $\text{Carnitin}$ trong cơ thể (di truyền hoặc do chế độ ăn) sẽ làm suy giảm nghiêm trọng quá trình chuyển hóa nào?",
+                "answerOptions": [
+                    {"text": "Tổng hợp $\text{Acid Béo}$.", "isCorrect": false, "rationale": "Không liên quan."},
+                    {"text": "Tổng hợp $\text{Glucose}$ mới ($\text{Gluconeogenesis}$).", "isCorrect": false, "rationale": "Không liên quan."},
+                    {"text": "Vận chuyển $\text{Acid Béo}$ mạch dài vào $\text{Ty Thể}$ để $\beta$-$\text{Oxy}$ hóa.", "isCorrect": true, "rationale": "Carnitin là chất mang $\text{Acid Béo}$ dài qua màng $\text{Ty Thể}$ (tham khảo tài liệu Chuyển hóa $\text{Lipid}$)"},
+                    {"text": "Thải $\text{Ure}$.", "isCorrect": false, "rationale": "Không liên quan."}
+                ]
+            }
+        ]
+    };
+
+    const totalQuestions = quizData.questions.length;
+    let userAnswers = new Array(totalQuestions).fill(null);
+
+    const quizFormEl = document.getElementById('quiz-form');
+    const resultsScreenEl = document.getElementById('results-screen');
+    const submitAreaEl = document.getElementById('submit-area');
+    const finalScoreEl = document.getElementById('final-score');
+    const questionCounterEl = document.getElementById('question-counter');
+
+    /**
+     * Hàm sanitizeMath: Sửa lỗi hiển thị ký tự LaTeX/hóa học/toán học
+     */
+    function sanitizeMath(text) {
+        let sanitized = text.replace(/\\\text{([^}]+)}/g, '$1');
+        sanitized = sanitized.replace(/\text{/g, ''); 
+        sanitized = sanitized.replace(/\{/g, ''); 
+        sanitized = sanitized.replace(/NH\_2/g, 'NH₂');
+        sanitized = sanitized.replace(/NH\_3/g, 'NH₃');
+        sanitized = sanitized.replace(/NH\_4\+/g, 'NH₄⁺');
+        sanitized = sanitized.replace(/CO\_2/g, 'CO₂');
+        sanitized = sanitized.replace(/H\_2O\_2/g, 'H₂O₂');
+        sanitized = sanitized.replace(/H\_2O/g, 'H₂O');
+        sanitized = sanitized.replace(/O\_2/g, 'O₂');
+        sanitized = sanitized.replace(/P\_i/g, 'Pᵢ');
+        sanitized = sanitized.replace(/NAD\+/g, 'NAD⁺');
+        sanitized = sanitized.replace(/NADP\+/g, 'NADP⁺');
+        sanitized = sanitized.replace(/PLP/g, 'PLP (Pyridoxal Phosphat)');
+        sanitized = sanitized.replace(/B\_6/g, 'B₆');
+        sanitized = sanitized.replace(/C\_/g, 'C-'); 
+        sanitized = sanitized.replace(/N\_/g, 'N-'); 
+        sanitized = sanitized.replace(/COO\-/g, 'COO⁻');
+        sanitized = sanitized.replace(/COOH/g, 'COOH');
+        sanitized = sanitized.replace(/CO-/g, 'CO-');
+        sanitized = sanitized.replace(/SAM/g, 'SAM (S-Adenosylmethionin)');
+        sanitized = sanitized.replace(/CNS/g, 'Hệ thần kinh trung ương (CNS)');
+        sanitized = sanitized.replace(/LDL/g, 'LDL');
+        sanitized = sanitized.replace(/VLDL/g, 'VLDL');
+        sanitized = sanitized.replace(/HDL/g, 'HDL');
+        sanitized = sanitized.replace(/GGT/g, 'GGT');
+        sanitized = sanitized.replace(/PKU/g, 'PKU');
+        sanitized = sanitized.replace(/LPL/g, 'LPL');
+        sanitized = sanitized.replace(/DKA/g, 'DKA');
+        sanitized = sanitized.replace(/\\/g, '');
+        sanitized = sanitized.replace(/\$/g, '');
+        
+        return sanitized;
+    }
+
+    /**
+     * Khởi tạo giao diện bằng cách render tất cả câu hỏi
+     */
+    function renderQuiz() {
+        questionCounterEl.textContent = `✅ ĐÃ TẢI THÀNH CÔNG: ${totalQuestions} CÂU HỎI LÂM SÀNG & ỨNG DỤNG. Vui lòng kiểm tra.`;
+
+        quizData.questions.forEach((q, qIndex) => {
+            const block = document.createElement('div');
+            block.className = 'question-block';
+            block.id = `q-${qIndex}`;
+
+            // 1. Question Text
+            const questionTextEl = document.createElement('div');
+            questionTextEl.className = 'question-text';
+            questionTextEl.innerHTML = `${q.questionNumber}. ${sanitizeMath(q.question)}`;
+            block.appendChild(questionTextEl);
+
+            // 2. Options
+            q.answerOptions.forEach((option, oIndex) => {
+                const optionId = `q${qIndex}-o${oIndex}`;
+                
+                const label = document.createElement('label');
+                label.className = 'option-label';
+                
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = `question-${qIndex}`;
+                input.id = optionId;
+                input.value = oIndex;
+                
+                // Sử dụng sự kiện 'change' trên input để đảm bảo hoạt động
+                input.onchange = (e) => selectOption(qIndex, oIndex, label);
+                
+                label.appendChild(input);
+                
+                const optionText = sanitizeMath(option.text);
+                label.appendChild(document.createTextNode(optionText));
+                
+                block.appendChild(label);
+            });
+
+            // 3. Rationale (Ban đầu ẩn)
+            const rationaleEl = document.createElement('div');
+            rationaleEl.className = 'rationale';
+            rationaleEl.id = `rationale-${qIndex}`;
+            
+            const correctOption = q.answerOptions.find(opt => opt.isCorrect);
+            rationaleEl.innerHTML = `<strong>💡 Giải thích:</strong> ${sanitizeMath(correctOption.rationale)}`;
+            block.appendChild(rationaleEl);
+
+            quizFormEl.appendChild(block);
+        });
+    }
+
+    /**
+     * Xử lý khi người dùng chọn một đáp án
+     */
+    function selectOption(qIndex, oIndex, selectedLabel) {
+        // Cập nhật mảng đáp án
+        userAnswers[qIndex] = oIndex;
+
+        // Cập nhật trạng thái "selected" trên UI
+        const questionBlock = document.getElementById(`q-${qIndex}`);
+        questionBlock.querySelectorAll('.option-label').forEach(label => {
+            label.classList.remove('selected');
+        });
+        selectedLabel.classList.add('selected');
+    }
+
+    /**
+     * Chấm điểm và hiển thị kết quả
+     */
+    function submitQuiz() {
+        let correctCount = 0;
+        
+        // 1. Duyệt qua từng câu hỏi để chấm điểm và hiển thị feedback
+        quizData.questions.forEach((q, qIndex) => {
+            const questionBlock = document.getElementById(`q-${qIndex}`);
+            const rationaleEl = document.getElementById(`rationale-${qIndex}`);
+            const optionLabels = questionBlock.querySelectorAll('.option-label');
+            const userChoiceIndex = userAnswers[qIndex];
+            
+            // Xóa trạng thái chọn (selected) cũ
+            questionBlock.querySelectorAll('.option-label').forEach(label => {
+                label.classList.remove('selected');
+            });
+
+            // Ẩn radio button và vô hiệu hóa input
+            questionBlock.querySelectorAll('input[type="radio"]').forEach(input => {
+                input.disabled = true;
+            });
+            
+            let isCorrect = false;
+
+            // Chấm điểm
+            if (userChoiceIndex !== null) {
+                const selectedOption = q.answerOptions[userChoiceIndex];
+                if (selectedOption && selectedOption.isCorrect) {
+                    correctCount++;
+                    isCorrect = true;
+                }
+            }
+
+            // Hiển thị feedback chi tiết và giải thích
+            q.answerOptions.forEach((option, oIndex) => {
+                const label = optionLabels[oIndex];
+
+                if (option.isCorrect) {
+                    label.classList.add('correct'); // Đánh dấu đáp án ĐÚNG (màu xanh lá)
+                } 
+                
+                // Nếu người dùng chọn OIndex và đáp án đó là SAI (hoặc người dùng không chọn đúng)
+                if (oIndex === userChoiceIndex && !option.isCorrect) {
+                    label.classList.add('incorrect-user-choice'); // Đánh dấu đáp án SAI của người dùng (màu đỏ)
+                }
+            });
+            
+            // Hiển thị giải thích
+            rationaleEl.style.display = 'block';
+        });
+
+        // 2. Tính điểm và hiển thị tổng kết
+        const score10Scale = ((correctCount / totalQuestions) * 10).toFixed(2);
+        
+        finalScoreEl.innerHTML = 
+            `<div class="score-box">
+                Số câu đúng: 
+                <span class="score-value">${correctCount} / ${totalQuestions}</span>
+            </div>
+            <div class="score-box score-box-green">
+                Điểm theo thang 10: 
+                <span class="score-value green">${score10Scale}</span>
+            </div>`;
+
+        // 3. Ẩn form và hiển thị kết quả
+        submitAreaEl.style.display = 'none';
+        resultsScreenEl.style.display = 'flex';
+        resultsScreenEl.style.flexDirection = 'column';
+
+        // 4. Cuộn lên đầu trang kết quả
+        resultsScreenEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Khởi động bài quiz
+    function initQuiz() {
+        renderQuiz();
+    }
+
+    window.onload = initQuiz;
+</script>
+
+</body>
+</html>
